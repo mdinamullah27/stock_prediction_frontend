@@ -23,13 +23,8 @@ export default function AssistantPage() {
         <strong>Neither feature is a medical device or a diagnosis.</strong>
       </PageHead>
 
-      <div className="container" style={{ paddingTop: clampless() }} />
+      <div className="container" style={{ paddingTop: "clamp(24px, 4vw, 40px)" }} />
       <AssistantApp />
     </>
   );
-}
-
-/** spacing token without importing CSS vars into TS */
-function clampless() {
-  return "clamp(24px, 4vw, 40px)";
 }

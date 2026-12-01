@@ -64,13 +64,14 @@ export function AssistantApp() {
   }, []);
 
   const chatEnabled = health ? health.chat_enabled : true;
-  const gradcamEnabled = health ? health.gradcam_enabled : true;
+  /* Grad-CAM is always off in the frontend, even when the backend
+     reports GRADCAM_ENABLED=true. */
+  const gradcamEnabled = false;
 
   /* ---------------------------------------------------------- analysis */
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [modality, setModality] = useState<Modality>("CT");
-  const [includeOverlay, setIncludeOverlay] = useState(true);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PredictResponse | null>(null);
@@ -117,13 +118,11 @@ export function AssistantApp() {
       const res = await predictImage({
         file,
         modality,
-        includeGradcam: includeOverlay,
+        includeGradcam: gradcamEnabled,
         onProgress: setProgress,
       });
       setResult(res);
-      setImageTab(
-        includeOverlay && res.images?.gradcam ? "highlight" : "original",
-      );
+      setImageTab("original");
     } catch (err) {
       setAnalysisError(
         err instanceof ApiError
@@ -134,7 +133,7 @@ export function AssistantApp() {
       setBusy(false);
       setProgress(null);
     }
-  }, [file, busy, modality, includeOverlay]);
+  }, [file, busy, modality, gradcamEnabled]);
 
   /* -------------------------------------------------------------- chat */
   const [messages, setMessages] = useState<UIMessage[]>([GREETING]);
@@ -145,7 +144,12 @@ export function AssistantApp() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  const firstScroll = useRef(true);
   useEffect(() => {
+    if (firstScroll.current) {
+      firstScroll.current = false;
+      return;
+    }
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, pending]);
@@ -228,7 +232,9 @@ export function AssistantApp() {
         <section className="panel" aria-label="Brain image analysis">
           <div className="panel-head">
             <h2>
-              <IconImage width={19} height={19} />
+              <span className="head-icon" aria-hidden>
+                <IconImage width={18} height={18} />
+              </span>
               Brain image analysis
             </h2>
             <span className="pill teal">Experimental</span>
@@ -281,32 +287,6 @@ export function AssistantApp() {
                 </span>
               </label>
             </div>
-
-            {gradcamEnabled && (
-              <label
-                style={{
-                  display: "flex",
-                  gap: 9,
-                  alignItems: "flex-start",
-                  marginTop: 14,
-                  fontSize: "0.88rem",
-                  color: "var(--body)",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={includeOverlay}
-                  disabled={busy}
-                  onChange={(e) => setIncludeOverlay(e.target.checked)}
-                  style={{ marginTop: 3 }}
-                />
-                <span>
-                  Also produce a{" "}
-                  <strong>highlight overlay</strong> showing the region that
-                  most influenced the analysis
-                </span>
-              </label>
-            )}
 
             <button
               type="button"
@@ -468,13 +448,15 @@ export function AssistantApp() {
         <section className="panel chat-panel" aria-label="AI assistant chat">
           <div className="panel-head">
             <h2>
-              <IconChat width={19} height={19} />
+              <span className="head-icon teal" aria-hidden>
+                <IconChat width={18} height={18} />
+              </span>
               Stroke assistant
             </h2>
-            <span
-              className={`status-dot ${chatEnabled ? "on" : "off"}`}
-              aria-hidden
-            />
+            <span className={`status-pill ${chatEnabled ? "" : "off"}`}>
+              <span className="status-dot" aria-hidden />
+              {chatEnabled ? "Online" : "Not configured"}
+            </span>
           </div>
 
           {!chatEnabled && (

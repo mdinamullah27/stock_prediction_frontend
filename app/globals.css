@@ -715,7 +715,7 @@ button, input, textarea, select {
   padding: clamp(40px, 6vw, 64px) 0 clamp(32px, 4vw, 48px);
 }
 .page-head .kicker { margin-bottom: 14px; }
-.page-head h1 { max-width: 22ch; margin-bottom: 16px; }
+.page-head h1 { max-width: 28ch; margin-bottom: 16px; }
 .page-head .intro {
   max-width: 70ch;
   font-size: clamp(1.02rem, 1.4vw, 1.1rem);
