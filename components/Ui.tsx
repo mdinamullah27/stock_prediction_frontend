@@ -58,7 +58,8 @@ export function EmergencyBanner({ compact = false }: { compact?: boolean }) {
       </h2>
       <p style={{ margin: 0, color: "var(--red-dark)" }}>
         Stroke treatment only works in a hospital, and every minute counts.
-        Call your local emergency number (911 · 999 · 112) now —{" "}
+        Call <strong>999</strong> (Bangladesh’s national emergency number
+        — police, fire and ambulance) now —{" "}
         <strong>do not wait</strong> to see if symptoms improve, and do not wait
         for chatbot answers or image analysis.
       </p>

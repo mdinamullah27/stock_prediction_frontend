@@ -363,8 +363,9 @@ export default function InformationPage() {
             </h3>
             <ul>
               <li>
-                <strong>Call emergency services immediately</strong> — 911 (US),
-                999 (UK), 112 (EU) or your local number. Say the word
+                <strong>Call emergency services immediately</strong> — dial{" "}
+                <strong>999</strong>, Bangladesh’s national emergency
+                number (199 for ambulance & fire). Say the word
                 &ldquo;stroke&rdquo;.
               </li>
               <li>

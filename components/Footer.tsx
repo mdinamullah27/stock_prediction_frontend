@@ -73,8 +73,9 @@ export function Footer() {
                 <strong style={{ color: "var(--red-dark)" }}>
                   Call emergency services now
                 </strong>{" "}
-                — 911 (US), 999 (UK), 112 (EU) or your local number. Do not
-                wait for chatbot answers or image analysis.
+                — call <strong>999</strong> anywhere in Bangladesh (199 for
+                ambulance & fire). Do not wait for chatbot answers or image
+                analysis.
               </span>
             </p>
           </div>

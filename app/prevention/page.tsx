@@ -315,8 +315,8 @@ export default function PreventionPage() {
           <div className="note danger" style={{ marginTop: 0 }}>
             <strong>Emergency reminder:</strong> stroke symptoms require an
             ambulance now — not a clinic appointment, not an online check, not
-            an AI chat answer. Call 911 / 999 / 112 or your local emergency
-            number.
+            an AI chat answer. Call <strong>999</strong> (199 for ambulance
+            & fire) — Bangladesh’s national emergency numbers.
           </div>
         </div>
 

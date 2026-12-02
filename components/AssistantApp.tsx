@@ -31,7 +31,7 @@ const GREETING: UIMessage = {
   id: 0,
   role: "assistant",
   content:
-    "Hello — I'm the StrokeAware assistant. Ask me anything about brain stroke: warning signs, risk factors, prevention, emergency steps, or recovery.\n\nIf you think someone is having a stroke right now, call your local emergency number (911 · 999 · 112) immediately — don't wait for chat answers.",
+    "Hello — I'm the StrokeAware assistant. Ask me anything about brain stroke: warning signs, risk factors, prevention, emergency steps, or recovery.\n\nIf you think someone is having a stroke right now, call 999 (Bangladesh’s national emergency number) immediately — don't wait for chat answers.",
 };
 
 const SUGGESTIONS = [
@@ -583,7 +583,7 @@ export function AssistantApp() {
             </div>
             <p className="disclaimer">
               Educational information only — not medical advice, not a
-              diagnosis. In an emergency, call 911 / 999 / 112 now.
+              diagnosis. In an emergency, call 999 now.
             </p>
           </div>
         </section>

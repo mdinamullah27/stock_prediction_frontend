@@ -11,7 +11,7 @@ four pages, an AI chat assistant, and an experimental brain-image analysis tool.
 | AI Assistant | `/assistant` | Plain-language chat + CT/MRI image analysis |
 
 > ⚠️ Educational information only — **not a medical device, not a diagnosis**.
-> Suspected stroke = call emergency services (911 · 999 · 112) now.
+> Suspected stroke = call emergency services (**999** in Bangladesh) now.
 
 This is one half of the platform; the API lives in
 [`../backend/README.md`](../backend/README.md) and the project-wide overview in
@@ -131,8 +131,10 @@ Health-driven behaviour:
 
 - **`chat_enabled: false`** → the status pill reads *Not configured* and chat
   sends surface a clear notice instead of failing silently.
-- **`gradcam_enabled: false`** (e.g. Render free tier) → the app skips the heat
-  map and hides the **Highlight overlay** tab; analysis still works.
+
+Heat-map policy: the frontend **always** sends `includeGradcam=false` —
+Grad-CAM never runs for browser traffic and the **Highlight overlay** tab stays
+hidden. Analysis (result banner, confidence, context handoff) is unaffected.
 
 Common error you'll see in the UI if the backend is down:
 
