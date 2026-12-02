@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dropzone } from "@/components/Dropzone";
+import { useLocale, useTranslations } from "./LocaleProvider";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import sampleScan from "@/public/sample/ct-sample.png";
@@ -24,7 +25,7 @@ import type {
 } from "@/lib/types";
 
 const Markdown = dynamic(() => import("@/components/Markdown").then((module) => module.Markdown), {
-  loading: () => <div className="message-skeleton" aria-label="Loading message" />,
+  loading: () => <div className="message-skeleton" aria-hidden="true" />,
 });
 
 interface UIMessage {
@@ -47,11 +48,15 @@ const SUGGESTIONS = [
   { label: "Stroke recovery", question: "What happens during stroke recovery?" },
 ];
 
+const BANGLA_REPLY_HINT = "\n\nPlease reply in Bangla (বাংলা).";
+
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff";
 
 let nextId = 1;
 
 export function AssistantApp() {
+  const locale = useLocale();
+  const t = useTranslations();
   /* ------------------------------------------------------------ health */
   const [healthFailed, setHealthFailed] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -198,7 +203,15 @@ export function AssistantApp() {
       setPending(true);
       try {
         const res = await sendChat({
-          messages: [...history, { role: "user", content: trimmed }],
+          messages: [
+            ...history,
+            {
+              role: "user",
+              content: locale === "bn" && trimmed.length + BANGLA_REPLY_HINT.length <= 4000
+                ? trimmed + BANGLA_REPLY_HINT
+                : trimmed,
+            },
+          ],
           context,
         });
         setMessages((prev) => [
@@ -218,7 +231,7 @@ export function AssistantApp() {
         setPending(false);
       }
     },
-    [pending, history, context],
+    [pending, history, context, locale],
   );
 
   const attachResultContext = useCallback(() => {
@@ -242,7 +255,13 @@ export function AssistantApp() {
     }
   };
 
+  function localizedError(message: string, fallback: string) {
+    const translated = t(message);
+    return locale === "bn" && translated === message ? t(fallback) : translated;
+  }
+
   /* ---------------------------------------------------------- rendering */
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const showResult = result !== null;
   const highlightAvailable = Boolean(result?.images?.gradcam);
 
@@ -250,17 +269,17 @@ export function AssistantApp() {
     <>
       <div className="container assistant-grid">
         {/* =============================================== chat assistant */}
-        <section className="panel chat-panel" id="stroke-chat" tabIndex={-1} aria-label="AI assistant chat">
+        <section className="panel chat-panel" id="stroke-chat" tabIndex={-1} aria-label={t("AI assistant chat")}>
           <div className="panel-head">
             <h2>
               <span className="head-icon teal" aria-hidden>
                 <IconChat width={18} height={18} />
               </span>
-              Stroke assistant
+              {t("Stroke assistant")}
             </h2>
             <span className={`status-pill ${health?.chat_enabled ? "" : "off"}`}>
               <span className="status-dot" aria-hidden />
-              {health ? (chatEnabled ? "Online" : "Not configured") : healthFailed ? "Connection unavailable" : "Connecting…"}
+              {health ? (chatEnabled ? t("Online") : t("Not configured")) : healthFailed ? t("Connection unavailable") : t("Connecting…")}
             </span>
           </div>
 
@@ -272,7 +291,7 @@ export function AssistantApp() {
             >
               <IconInfo width={17} height={17} />
               <span>
-                The chat assistant is currently unavailable. You can still browse the stroke guides.
+                {t("The chat assistant is currently unavailable. You can still browse the stroke guides.")}
               </span>
             </div>
           )}
@@ -287,10 +306,10 @@ export function AssistantApp() {
             >
               <span className="chat-context">
                 <IconImage width={14} height={14} />
-                Context: image analysis attached
+                {t("Context: image analysis attached")}
                 <button
                   type="button"
-                  aria-label="Remove image context"
+                  aria-label={t("Remove image context")}
                   onClick={() => setContext(null)}
                 >
                   <IconX width={13} height={13} />
@@ -308,11 +327,11 @@ export function AssistantApp() {
             {messages.map((m) =>
               m.role === "error" ? (
                 <div key={m.id} className="bubble error" role="alert">
-                  {m.content}
+                  {localizedError(m.content, "Something went wrong while contacting the assistant. Please try again.")}
                 </div>
               ) : m.role === "assistant" ? (
                 <div key={m.id} className="bubble assistant">
-                  {m.id === GREETING.id ? m.content : <Markdown>{m.content}</Markdown>}
+                  {m.id === GREETING.id ? t(m.content) : <Markdown>{m.content}</Markdown>}
                 </div>
               ) : (
                 <div key={m.id} className="bubble user">
@@ -321,7 +340,7 @@ export function AssistantApp() {
               ),
             )}
             {pending && (
-              <div className="typing" role="status" aria-label="Assistant is typing">
+              <div className="typing" role="status" aria-label={t("Assistant is typing")}>
                 <i />
                 <i />
                 <i />
@@ -329,17 +348,17 @@ export function AssistantApp() {
             )}
             {messages.length === 1 && !pending && (
               <div className="chat-empty">
-                <h3>Suggested questions</h3>
+                <h3>{t("Suggested questions")}</h3>
                 <div className="suggestions">
                   {SUGGESTIONS.map(({ label, question }) => (
                     <button
                       key={question}
                       type="button"
                       className="suggestion"
-                      onClick={() => ask(question)}
+                      onClick={() => ask(t(question))}
                       disabled={!chatEnabled}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -358,10 +377,10 @@ export function AssistantApp() {
                 rows={1}
                 placeholder={
                   chatEnabled
-                    ? "Ask about stroke symptoms, prevention, recovery…"
-                    : "Assistant not configured"
+                    ? t("Ask about stroke symptoms, prevention, recovery…")
+                    : t("Assistant not configured")
                 }
-                aria-label="Message the stroke assistant"
+                aria-label={t("Message the stroke assistant")}
                 disabled={!chatEnabled || pending}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onInputKeyDown}
@@ -369,7 +388,7 @@ export function AssistantApp() {
               <button
                 type="submit"
                 className="btn btn-primary send"
-                aria-label="Send message"
+                aria-label={t("Send message")}
                 disabled={!chatEnabled || pending || !input.trim()}
               >
                 {pending ? (
@@ -380,26 +399,25 @@ export function AssistantApp() {
               </button>
             </div>
             <p className="disclaimer">
-              Educational information only — not medical advice, not a
-              diagnosis. In an emergency, call 999 now.
+              {t("Educational information only — not medical advice, not a diagnosis. In an emergency, call 999 now.")}
             </p>
           </form>
         </section>
 
         {/* ============================================ image analysis */}
-        <section className="panel" id="brain-analysis" tabIndex={-1} aria-label="Brain image analysis">
+        <section className="panel" id="brain-analysis" tabIndex={-1} aria-label={t("Brain image analysis")}>
           <div className="panel-head">
             <h2>
               <span className="head-icon" aria-hidden>
                 <IconImage width={18} height={18} />
               </span>
-              Brain image analysis
+              {t("Brain image analysis")}
             </h2>
-            <span className="pill teal">Experimental</span>
+            <span className="pill teal">{t("Experimental")}</span>
           </div>
           <div className="panel-body scan-workflow">
             <p className="scan-description">
-              Upload a CT or MRI for experimental analysis. A qualified clinician must interpret scans.
+              {t("Upload a CT or MRI for experimental analysis. A qualified clinician must interpret scans.")}
             </p>
             <button
               type="button"
@@ -409,12 +427,12 @@ export function AssistantApp() {
             >
               <Image src={sampleScan} alt="" width={52} height={52} />
               <span>
-                <strong>{sampleLoading ? "Loading sample…" : "Use sample CT"}</strong>
-                <small>Practice with an example image</small>
+                <strong>{sampleLoading ? t("Loading sample…") : t("Use sample CT")}</strong>
+                <small>{t("Practice with an example image")}</small>
               </span>
               {sampleLoading ? <span className="spinner" aria-hidden="true" /> : <IconImage width={17} height={17} aria-hidden="true" />}
             </button>
-            <div className="upload-separator"><span>or upload your own</span></div>
+            <div className="upload-separator"><span>{t("or upload your own")}</span></div>
 
             <Dropzone
               file={file}
@@ -425,7 +443,7 @@ export function AssistantApp() {
               onClear={onClear}
             />
 
-            <span className="field-label" id="modality-label">Image type</span>
+            <span className="field-label" id="modality-label">{t("Image type")}</span>
             <div className="segmented" role="radiogroup" aria-labelledby="modality-label">
               <label className="seg-option">
                 <input
@@ -438,7 +456,7 @@ export function AssistantApp() {
                 />
                 <span>
                   <span className="t">CT</span>
-                  <span className="s">Computed tomography</span>
+                  <span className="s">{t("Computed tomography")}</span>
                 </span>
               </label>
               <label className="seg-option">
@@ -452,7 +470,7 @@ export function AssistantApp() {
                 />
                 <span>
                   <span className="t">MRI</span>
-                  <span className="s">Magnetic resonance</span>
+                  <span className="s">{t("Magnetic resonance")}</span>
                 </span>
               </label>
             </div>
@@ -468,18 +486,18 @@ export function AssistantApp() {
                 <>
                   <span className="spinner" />
                   {progress !== null && progress < 1
-                    ? `Uploading… ${Math.round(progress * 100)}%`
-                    : "Analysing image…"}
+                    ? `${t("Uploading…")} ${percent.format(progress)}`
+                    : t("Analysing image…")}
                 </>
               ) : (
-                <>Analyse this image</>
+                <>{t("Analyse this image")}</>
               )}
             </button>
 
             {busy && (
               <div className="progress-wrap">
                 <div className="progress-label" role="status">
-                  <span>{progress !== null && progress < 1 ? "Uploading image" : "Analysing image"}</span>
+                  <span>{progress !== null && progress < 1 ? t("Uploading image") : t("Analysing image")}</span>
                 </div>
                 <div className="progress-track">
                   {progress !== null && progress < 1 ? (
@@ -494,7 +512,7 @@ export function AssistantApp() {
             {analysisError && (
               <div className="alert alert-error" role="alert">
                 <IconAlert width={17} height={17} />
-                <span>{analysisError}</span>
+                <span>{localizedError(analysisError, "Analysis failed unexpectedly. Please try again.")}</span>
               </div>
             )}
 
@@ -522,22 +540,22 @@ export function AssistantApp() {
                   <div>
                     <h3>
                       {result.label === "Stroke"
-                        ? "Stroke-related changes may be present"
-                        : "No stroke-related changes indicated"}
+                        ? t("Stroke-related changes may be present")
+                        : t("No stroke-related changes indicated")}
                     </h3>
                     <p>
                       {result.label === "Stroke"
-                        ? "The AI analysis flagged features commonly seen in stroke on this image. Please discuss any scan with your doctor or radiologist as soon as possible — and if symptoms are happening now, call emergency services."
-                        : "The AI analysis did not find features it associates with stroke on this image. This does not rule anything out — only a clinician can interpret your scan."}
+                        ? t("The AI analysis flagged features commonly seen in stroke on this image. Please discuss any scan with your doctor or radiologist as soon as possible — and if symptoms are happening now, call emergency services.")
+                        : t("The AI analysis did not find features it associates with stroke on this image. This does not rule anything out — only a clinician can interpret your scan.")}
                     </p>
                   </div>
                 </div>
 
                 <div className="confidence">
                   <div className="row">
-                    <span>Confidence in this indication</span>
+                    <span>{t("Confidence in this indication")}</span>
                     <strong>
-                      {Math.round(result.confidence * 100)}%
+                      {percent.format(result.confidence)}
                     </strong>
                   </div>
                   <div className="meter">
@@ -559,7 +577,7 @@ export function AssistantApp() {
                         className={`image-tab ${imageTab === "original" ? "active" : ""}`}
                         onClick={() => setImageTab("original")}
                       >
-                        Image
+                        {t("Image")}
                       </button>
                       {highlightAvailable && (
                         <button
@@ -569,7 +587,7 @@ export function AssistantApp() {
                           className={`image-tab ${imageTab === "highlight" ? "active" : ""}`}
                           onClick={() => setImageTab("highlight")}
                         >
-                          Highlight overlay
+                          {t("Highlight overlay")}
                         </button>
                       )}
                     </div>
@@ -583,24 +601,21 @@ export function AssistantApp() {
                         }
                         alt={
                           imageTab === "highlight"
-                            ? "Highlight overlay of the analysed region"
-                            : "Preprocessed brain image"
+                            ? t("Highlight overlay of the analysed region")
+                            : t("Preprocessed brain image")
                         }
                       />
                     </div>
                     <p className="caption">
                       {imageTab === "highlight"
-                        ? "Brighter areas contributed most to this experimental analysis. This is not a clinical attention map."
-                        : `Analysed as ${result.modality}. The overlay (if produced) shows which region most influenced the result.`}
+                        ? t("Brighter areas contributed most to this experimental analysis. This is not a clinical attention map.")
+                        : t("Analysed as {type}. The overlay (if produced) shows which region most influenced the result.").replace("{type}", result.modality)}
                     </p>
                   </>
                 )}
 
                 <div className="note warn" style={{ marginTop: 14 }}>
-                  <strong>Experimental — not a diagnosis.</strong> This result
-                  comes from an AI system, may be wrong, and must never be used
-                  to decide treatment. A qualified healthcare professional must
-                  interpret any scan.
+                  <strong>{t("Experimental — not a diagnosis.")}</strong>{" "}{t("This result comes from an AI system, may be wrong, and must never be used to decide treatment. A qualified healthcare professional must interpret any scan.")}
                 </div>
 
                 <button
@@ -610,7 +625,7 @@ export function AssistantApp() {
                   onClick={attachResultContext}
                 >
                   <IconChat width={17} height={17} />
-                  Ask the assistant about this result
+                  {t("Ask the assistant about this result")}
                 </button>
               </div>
             )}
@@ -621,11 +636,8 @@ export function AssistantApp() {
 
       <div className="container" style={{ paddingBottom: 8 }}>
         <div className="note danger" role="note">
-          <strong>Emergency:</strong> if you notice sudden face drooping, arm
-          weakness or speech difficulty — in anyone — stop browsing and{" "}
-          <strong>call your local emergency number immediately</strong>. Nothing
-          on this page (including the AI assistant and image analysis) is a
-          substitute for emergency care.
+          <strong>{t("Emergency:")}</strong>{" "}{t("if you notice sudden face drooping, arm weakness or speech difficulty — in anyone — stop browsing and")}{" "}
+          <strong>{t("call your local emergency number immediately")}</strong>{t(". Nothing on this page (including the AI assistant and image analysis) is a substitute for emergency care.")}
         </div>
       </div>
     </>

@@ -348,7 +348,7 @@ img { display: block; max-width: 100%; height: auto; }
   #fast .section-content { margin-top: var(--space-4); }
   #fast .section-heading h2 { font-size: var(--heading); }
 }
-@media (max-width: 759px) {
+@media (max-width: 859px) {
   :root { --header-height: 62px; }
   .menu-btn { display: inline-flex; }
   .nav { position: absolute; inset: calc(100% + 1px) 0 auto; padding: .65rem max(1rem, 4vw) 1rem; display: grid; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-raised); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity var(--quick), transform var(--quick), visibility var(--quick); }
@@ -473,3 +473,38 @@ img { display: block; max-width: 100%; height: auto; }
   align-content: start;
 }
 .check-item .step-photo { grid-column: 1 / -1; margin-bottom: 0; }
+
+.language-switch {
+  flex: none;
+  min-width: 54px;
+  min-height: 44px;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--brand-strong);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.language-switch:hover { background: var(--brand-soft); }
+.language-switch:disabled { cursor: wait; }
+.site-header .nav { margin-inline-start: auto; }
+@font-face {
+  font-family: "Lohit Bengali";
+  src: url("/fonts/Lohit-Bengali.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D;
+}
+:lang(bn) { font-family: "Lohit Bengali", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif; }
+html[lang="bn"] :is(h1, h2, h3, .eyebrow, .kicker) { letter-spacing: normal; }
+html[lang="bn"] :is(h1, h2, h3) { line-height: 1.35; }
+@media (max-width: 859px) {
+  .site-header .bar { gap: .4rem; }
+  .site-header .brand { margin-inline-end: auto; }
+  .site-header .menu-btn { padding-inline: .55rem; }
+}
+@media (max-width: 360px) {
+  .site-header .brand { gap: .35rem; }
+  .site-header .brand-name { font-size: 1rem; }
+  .site-header .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+}

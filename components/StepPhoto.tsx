@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/locale-server";
 import Image from "next/image";
 
 export type StepImage = {
@@ -12,12 +13,14 @@ export const fastPhotos = {
   time: { name: "fast-time", alt: "A caregiver making a phone call beside the person with symptoms" },
 } satisfies Record<string, StepImage>;
 
-export function StepPhoto({ photo }: { photo: StepImage }) {
+export async function StepPhoto({ photo }: { photo: StepImage }) {
+  const t = await getTranslations();
+
   return (
     <figure className="step-photo">
       <Image
         src={`/editorial/steps/${photo.name}.webp`}
-        alt={photo.alt}
+        alt={t(photo.alt)}
         width={768}
         height={384}
         sizes="(min-width: 1200px) 320px, (min-width: 760px) 30vw, 90vw"

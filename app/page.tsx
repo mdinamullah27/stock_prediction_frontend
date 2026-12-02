@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/locale-server";
 import { fastPhotos, StepPhoto } from "@/components/StepPhoto";
 import Link from "next/link";
 import {
@@ -16,73 +17,70 @@ import { EmergencyBanner, Section } from "@/components/Ui";
 import { EditorialImage } from "@/components/EditorialImage";
 import awareness from "@/public/editorial/stroke-awareness.webp";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations();
   return (
     <>
       <section className="hero">
         <div className="container inner">
           <div className="hero-copy">
-            <span className="eyebrow"><IconActivity width={16} height={16} /> Stroke awareness</span>
-            <h1>Know the signs.<br /> <span className="accent">Save a life.</span></h1>
+            <span className="eyebrow"><IconActivity width={16} height={16} />{" "}{t("Stroke awareness")}</span>
+            <h1>{t("Know the signs.")}<br /> <span className="accent">{t("Save a life.")}</span></h1>
             <p className="lead">
-              Recognise a stroke, know what to do in an emergency, and learn how to
-              lower your risk. Every minute matters.
+              {t("Recognise a stroke, know what to do in an emergency, and learn how to lower your risk. Every minute matters.")}
             </p>
             <div className="cta-row">
               <Link href="#fast" className="btn btn-primary btn-lg">
-                Learn the FAST signs <IconArrow width={18} height={18} />
+                {t("Learn the FAST signs")}{" "}
+<IconArrow width={18} height={18} />
               </Link>
               <Link href="/assistant" className="btn btn-outline btn-lg">
-                <IconChat width={18} height={18} /> Ask the AI assistant
+                <IconChat width={18} height={18} />{" "}{t("Ask the AI assistant")}
               </Link>
             </div>
           </div>
-          <EditorialImage image={awareness} alt="An older woman talking with her adult daughter at home" />
+          <EditorialImage image={awareness} alt={t("An older woman talking with her adult daughter at home")} />
         </div>
       </section>
 
       {/* ---------------------------------------------------------- FAST */}
       <Section
         id="fast"
-        kicker="Recognise a stroke"
-        title="Think FAST. Act immediately."
-        intro="Stroke symptoms start suddenly. Even if they seem mild or they go away, treat it as an emergency. F.A.S.T. is the simplest way to recognise one:"
+        kicker={t("Recognise a stroke")}
+        title={t("Think FAST. Act immediately.")}
+        intro={t("Stroke symptoms start suddenly. Even if they seem mild or they go away, treat it as an emergency. F.A.S.T. is the simplest way to recognise one:")}
       >
         <div className="fast-grid">
           <div className="fast-card">
             <StepPhoto photo={fastPhotos.face} />
             <div className="letter">F</div>
-            <h3>Face</h3>
+            <h3>{t("Face")}</h3>
             <p>
-              Has the face drooped on one side? Ask the person to smile — does
-              one side sag?
+              {t("Has the face drooped on one side? Ask the person to smile — does one side sag?")}
             </p>
           </div>
           <div className="fast-card">
             <StepPhoto photo={fastPhotos.arms} />
             <div className="letter">A</div>
-            <h3>Arms</h3>
+            <h3>{t("Arms")}</h3>
             <p>
-              Can they raise both arms? Does one arm drift downward or feel
-              weak or numb?
+              {t("Can they raise both arms? Does one arm drift downward or feel weak or numb?")}
             </p>
           </div>
           <div className="fast-card">
             <StepPhoto photo={fastPhotos.speech} />
             <div className="letter">S</div>
-            <h3>Speech</h3>
+            <h3>{t("Speech")}</h3>
             <p>
-              Is speech slurred, strange, or hard to understand? Can they repeat
-              a simple sentence?
+              {t("Is speech slurred, strange, or hard to understand? Can they repeat a simple sentence?")}
             </p>
           </div>
           <div className="fast-card hot">
             <StepPhoto photo={fastPhotos.time} />
             <div className="letter">T</div>
-            <h3>Time</h3>
+            <h3>{t("Time")}</h3>
             <p>
-              Time to call emergency services immediately. Note when symptoms
-              were last normal.
+              {t("Time to call emergency services immediately. Note when symptoms were last normal.")}
             </p>
           </div>
         </div>
@@ -93,13 +91,13 @@ export default function HomePage() {
               <span className="icon-bubble amber">
                 <IconAlert width={19} height={19} />
               </span>
-              Other sudden signs
+              {t("Other sudden signs")}
             </h3>
             <ul style={{ marginBottom: 0 }}>
-              <li>Sudden trouble seeing in one or both eyes</li>
-              <li>Sudden trouble walking, dizziness, or loss of balance</li>
-              <li>Sudden severe headache with no known cause</li>
-              <li>Sudden confusion or trouble understanding</li>
+              <li>{t("Sudden trouble seeing in one or both eyes")}</li>
+              <li>{t("Sudden trouble walking, dizziness, or loss of balance")}</li>
+              <li>{t("Sudden severe headache with no known cause")}</li>
+              <li>{t("Sudden confusion or trouble understanding")}</li>
             </ul>
           </div>
           <div className="card">
@@ -107,13 +105,10 @@ export default function HomePage() {
               <span className="icon-bubble red">
                 <IconClock width={19} height={19} />
               </span>
-              Act within minutes
+              {t("Act within minutes")}
             </h3>
             <p>
-              About 1.9 million brain cells die every minute without blood flow.
-              The faster treatment starts, the more brain can be saved — and the
-              better the chances of walking, talking, and living independently
-              again.
+              {t("About 1.9 million brain cells die every minute without blood flow. The faster treatment starts, the more brain can be saved — and the better the chances of walking, talking, and living independently again.")}
             </p>
           </div>
           <div className="card">
@@ -121,12 +116,10 @@ export default function HomePage() {
               <span className="icon-bubble teal">
                 <IconStethoscope width={19} height={19} />
               </span>
-              Even &ldquo;mini-strokes&rdquo; count
+              {t("Even “mini-strokes” count")}
             </h3>
             <p>
-              Symptoms that fully resolve within minutes (a TIA) are still an
-              emergency. Get the same-day medical assessment — it is one of the
-              strongest warnings that a full stroke is coming.
+              {t("Symptoms that fully resolve within minutes (a TIA) are still an emergency. Get the same-day medical assessment — it is one of the strongest warnings that a full stroke is coming.")}
             </p>
           </div>
         </div>
@@ -135,55 +128,46 @@ export default function HomePage() {
       {/* --------------------------------------------------- what is it */}
       <Section
         alt
-        kicker="Basics"
-        title="What is a brain stroke?"
-        intro="A stroke is a medical emergency in which the brain is deprived of oxygen, or bleeds into itself. Brain cells begin to die within minutes — but prompt treatment can limit the damage."
+        kicker={t("Basics")}
+        title={t("What is a brain stroke?")}
+        intro={t("A stroke is a medical emergency in which the brain is deprived of oxygen, or bleeds into itself. Brain cells begin to die within minutes — but prompt treatment can limit the damage.")}
       >
         <div className="grid-2" style={{ alignItems: "start" }}>
           <div>
             <p>
-              Every second, your brain needs a steady supply of blood carrying
-              oxygen and nutrients. When that supply is interrupted,{" "}
-              <strong>ischaemic stroke</strong> (a blocked vessel, about 8 in 10
-              strokes) — or when a weakened vessel bursts,{" "}
-              <strong>haemorrhagic stroke</strong> (a bleed, about 2 in 10) —
-              the affected brain area stops working.
+              {t("Every second, your brain needs a steady supply of blood carrying oxygen and nutrients. When that supply is interrupted,")}{" "}
+              <strong>{t("ischaemic stroke")}</strong>{" "}{t("(a blocked vessel, about 8 in 10 strokes) — or when a weakened vessel bursts,")}{" "}
+              <strong>{t("haemorrhagic stroke")}</strong>{" "}{t("(a bleed, about 2 in 10) — the affected brain area stops working.")}
             </p>
             <p>
-              Symptoms appear suddenly: a drooping face, a weak arm, trouble
-              speaking, sudden vision loss, or a severe headache. The part of
-              the body controlled by the damaged area is affected — which is why
-              stroke symptoms vary from person to person.
+              {t("Symptoms appear suddenly: a drooping face, a weak arm, trouble speaking, sudden vision loss, or a severe headache. The part of the body controlled by the damaged area is affected — which is why stroke symptoms vary from person to person.")}
             </p>
             <p style={{ marginBottom: 0 }}>
-              A brief episode with full recovery, called a{" "}
-              <strong>transient ischaemic attack (TIA)</strong> or
-              &ldquo;mini-stroke&rdquo;, is a serious warning: without
-              investigation, the risk of a full stroke in the following days and
-              weeks is high. Seek urgent medical evaluation.
+              {t("A brief episode with full recovery, called a")}{" "}
+              <strong>{t("transient ischaemic attack (TIA)")}</strong>{" "}{t("or “mini-stroke”, is a serious warning: without investigation, the risk of a full stroke in the following days and weeks is high. Seek urgent medical evaluation.")}
             </p>
           </div>
           <div className="grid-2" style={{ gap: 14 }}>
             <div className="stat-card">
-              <div className="num">2nd</div>
+              <div className="num">{t("2nd")}</div>
               <div className="lbl">
-                leading cause of death worldwide (WHO)
+                {t("leading cause of death worldwide (WHO)")}
               </div>
             </div>
             <div className="stat-card">
-              <div className="num">1 in 4</div>
+              <div className="num">{t("1 in 4")}</div>
               <div className="lbl">
-                adults over 25 will have a stroke in their lifetime (WHO)
+                {t("adults over 25 will have a stroke in their lifetime (WHO)")}
               </div>
             </div>
             <div className="stat-card">
-              <div className="num">15M+</div>
-              <div className="lbl">strokes occur worldwide each year</div>
+              <div className="num">{t("15M+")}</div>
+              <div className="lbl">{t("strokes occur worldwide each year")}</div>
             </div>
             <div className="stat-card">
-              <div className="num">80%</div>
+              <div className="num">{t("80%")}</div>
               <div className="lbl">
-                of premature strokes may be preventable by managing risk factors
+                {t("of premature strokes may be preventable by managing risk factors")}
               </div>
             </div>
           </div>
@@ -191,97 +175,85 @@ export default function HomePage() {
       </Section>
 
       {/* -------------------------------------------------- emergency box */}
-      <Section alt kicker="Emergency" title="If you suspect a stroke, do this now">
+      <Section alt kicker={t("Emergency")} title={t("If you suspect a stroke, do this now")}>
         <div>
           <EmergencyBanner />
         </div>
         <div className="note danger" style={{ marginTop: 18 }}>
-          <strong>Do not wait.</strong> Do not wait for symptoms to pass, do not
-          drive the person to hospital yourself, and do not wait for an AI chat
-          answer or an image analysis result. Stroke treatments such as
-          clot-busting medicine only work within a strict time window that
-          starts counting from the moment symptoms began.
+          <strong>{t("Do not wait.")}</strong>{" "}{t("Do not wait for symptoms to pass, do not drive the person to hospital yourself, and do not wait for an AI chat answer or an image analysis result. Stroke treatments such as clot-busting medicine only work within a strict time window that starts counting from the moment symptoms began.")}
         </div>
       </Section>
 
       {/* ------------------------------------------------------ nav cards */}
-      <Section kicker="Explore" title="Where would you like to go?">
+      <Section kicker={t("Explore")} title={t("Where would you like to go?")}>
         <div className="nav-cards">
           <Link href="/information" className="nav-card">
             <h3>
-              Stroke Information
+              {t("Stroke Information")}
               <IconArrow width={18} height={18} />
             </h3>
             <p>
-              Types of stroke, symptoms, risk factors, what happens in the
-              brain, what to do — and what not to do — and why emergency care is
-              essential.
+              {t("Types of stroke, symptoms, risk factors, what happens in the brain, what to do — and what not to do — and why emergency care is essential.")}
             </p>
             <span className="card-link">
-              <IconBook width={17} height={17} /> Read the guide
+              <IconBook width={17} height={17} />{" "}{t("Read the guide")}
             </span>
           </Link>
           <Link href="/prevention" className="nav-card">
             <h3>
-              Prevention &amp; Recovery
+              {t("Prevention & Recovery")}
               <IconArrow width={18} height={18} />
             </h3>
             <p>
-              Blood pressure, diabetes and cholesterol control, healthy habits,
-              rehabilitation after stroke, and how families can help.
+              {t("Blood pressure, diabetes and cholesterol control, healthy habits, rehabilitation after stroke, and how families can help.")}
             </p>
             <span className="card-link">
-              <IconShield width={17} height={17} /> Stay prevention-minded
+              <IconShield width={17} height={17} />{" "}{t("Stay prevention-minded")}
             </span>
           </Link>
           <Link href="/assistant" className="nav-card">
             <h3>
-              AI Assistant &amp; Image Analysis
+              {t("AI Assistant & Image Analysis")}
               <IconArrow width={18} height={18} />
             </h3>
             <p>
-              Ask questions about stroke in plain language, or upload a CT/MRI
-              brain image for an experimental AI-assisted analysis (never a
-              diagnosis).
+              {t("Ask questions about stroke in plain language, or upload a CT/MRI brain image for an experimental AI-assisted analysis (never a diagnosis).")}
             </p>
             <span className="card-link">
-              <IconImage width={17} height={17} /> Open the assistant
+              <IconImage width={17} height={17} />{" "}{t("Open the assistant")}
             </span>
           </Link>
         </div>
       </Section>
 
       {/* --------------------------------------------------- bottom strip */}
-      <Section alt kicker="Why it matters" title="Prevention, recovery, action">
+      <Section alt kicker={t("Why it matters")} title={t("Prevention, recovery, action")}>
         <div className="grid-3">
           <div className="card" style={{ textAlign: "center" }}>
             <span className="icon-bubble" style={{ margin: "0 auto 12px" }}>
               <IconHeart width={19} height={19} />
             </span>
-            <h3 style={{ justifyContent: "center" }}>Prevention works</h3>
+            <h3 style={{ justifyContent: "center" }}>{t("Prevention works")}</h3>
             <p style={{ fontSize: "0.93rem", margin: 0 }}>
-              Managing blood pressure, quitting smoking, staying active and
-              eating well can prevent most strokes.
+              {t("Managing blood pressure, quitting smoking, staying active and eating well can prevent most strokes.")}
             </p>
           </div>
           <div className="card" style={{ textAlign: "center" }}>
             <span className="icon-bubble teal" style={{ margin: "0 auto 12px" }}>
               <IconActivity width={19} height={19} />
             </span>
-            <h3 style={{ justifyContent: "center" }}>Recovery is possible</h3>
+            <h3 style={{ justifyContent: "center" }}>{t("Recovery is possible")}</h3>
             <p style={{ fontSize: "0.93rem", margin: 0 }}>
-              The brain can relearn. Rehabilitation — physical, occupational and
-              speech therapy — helps people regain independence.
+              {t("The brain can relearn. Rehabilitation — physical, occupational and speech therapy — helps people regain independence.")}
             </p>
           </div>
           <div className="card" style={{ textAlign: "center" }}>
             <span className="icon-bubble amber" style={{ margin: "0 auto 12px" }}>
               <IconAlert width={19} height={19} />
             </span>
-            <h3 style={{ justifyContent: "center" }}>When in doubt, call</h3>
+            <h3 style={{ justifyContent: "center" }}>{t("When in doubt, call")}</h3>
             <p style={{ fontSize: "0.93rem", margin: 0 }}>
-              It is always better to call emergency services for a false alarm
-              than to delay a real stroke.
+              {t("It is always better to call emergency services for a false alarm than to delay a real stroke.")}
             </p>
           </div>
         </div>
