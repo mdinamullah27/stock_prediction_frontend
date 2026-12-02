@@ -12,18 +12,18 @@ export default function AssistantPage() {
   return (
     <>
       <PageHead
-        kicker="AI Assistant"
-        title="Ask anything about stroke — or analyse a brain image"
+        compact
+        kicker="AI workspace"
+        title="Stroke assistant & brain imaging"
+        topics={[
+          { id: "stroke-chat", label: "Go to chat" },
+          { id: "brain-analysis", label: "Go to scan analysis" },
+        ]}
       >
-        Get plain-language answers about warning signs, prevention, emergency
-        steps and recovery from an AI assistant trained to stay safe and
-        non-diagnostic. You can also upload a CT or MRI brain image for an
-        experimental AI-assisted analysis, then ask the assistant to explain
-        the result.{" "}
-        <strong>Neither feature is a medical device or a diagnosis.</strong>
+        Ask about stroke, upload a CT or MRI, or try the sample scan.
+        <strong> For education only.</strong>
       </PageHead>
 
-      <div className="container" style={{ paddingTop: "clamp(24px, 4vw, 40px)" }} />
       <AssistantApp />
     </>
   );

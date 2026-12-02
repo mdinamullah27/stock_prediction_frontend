@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PageShell } from "@/components/PageShell";
+import { EmergencyStrip } from "@/components/Ui";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -24,12 +18,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en">
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <Header />
+        <EmergencyStrip />
         <PageShell>{children}</PageShell>
         <Footer />
       </body>

@@ -1,5 +1,8 @@
+import { StepPhoto } from "@/components/StepPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialImage } from "@/components/EditorialImage";
+import recovery from "@/public/editorial/stroke-recovery.webp";
 import {
   IconActivity,
   IconAlert,
@@ -12,6 +15,12 @@ import {
 } from "@/components/Icons";
 import { EmergencyBanner, PageHead, SafetyNote, Section } from "@/components/Ui";
 
+const TOPICS = [
+  { id: "checklist", label: "Prevention checklist" },
+  { id: "recovery", label: "Rehabilitation" },
+  { id: "follow-up", label: "Long-term follow-up" },
+];
+
 export const metadata: Metadata = {
   title: "Prevention & Recovery",
   description:
@@ -23,7 +32,9 @@ export default function PreventionPage() {
     <>
       <PageHead
         kicker="Prevention & Recovery"
-        title="Lower your risk, and rebuild after stroke"
+        title="Preventing stroke. Rebuilding after it."
+        topics={TOPICS}
+        media={<EditorialImage image={recovery} alt="A physiotherapist guiding a seated patient through an arm movement" />}
       >
         Up to 80% of premature strokes may be preventable by controlling a
         handful of risk factors. If a stroke has already happened, organised
@@ -38,13 +49,15 @@ export default function PreventionPage() {
 
       {/* -------------------------------------------------- prevention */}
       <Section
+        id="checklist"
         alt
         kicker="Prevention"
         title="Your prevention checklist"
         intro="Most prevention comes down to a few conditions and habits. Work with your healthcare team to know your numbers and your plan:"
       >
-        <div className="checklist" style={{ marginTop: 28 }}>
+        <div className="checklist">
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-pressure", alt: "A clinician checking a seated adult’s blood pressure with an upper-arm cuff" }} />
             <span className="icon-bubble">
               <IconDroplet width={20} height={20} />
             </span>
@@ -62,6 +75,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-glucose", alt: "An adult using a glucose meter at home" }} />
             <span className="icon-bubble teal">
               <IconHeart width={20} height={20} />
             </span>
@@ -77,6 +91,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-cholesterol", alt: "A physician reviewing lab results with a patient" }} />
             <span className="icon-bubble">
               <IconShield width={20} height={20} />
             </span>
@@ -92,6 +107,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-smoking", alt: "Someone putting a cigarette pack in the bin" }} />
             <span className="icon-bubble red">
               <IconX width={20} height={20} />
             </span>
@@ -108,6 +124,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-movement", alt: "Two adults walking together on a shaded path" }} />
             <span className="icon-bubble teal">
               <IconActivity width={20} height={20} />
             </span>
@@ -124,6 +141,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-food", alt: "A meal of lentils, vegetables, fish and whole grains" }} />
             <span className="icon-bubble">
               <IconLeaf width={20} height={20} />
             </span>
@@ -139,6 +157,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-pulse", alt: "A clinician checking a patient’s pulse at the wrist" }} />
             <span className="icon-bubble amber">
               <IconAlert width={20} height={20} />
             </span>
@@ -156,6 +175,7 @@ export default function PreventionPage() {
           </div>
 
           <div className="check-item">
+            <StepPhoto photo={{ name: "prevention-followup", alt: "An older adult attending a follow-up consultation" }} />
             <span className="icon-bubble teal">
               <IconCheck width={20} height={20} />
             </span>
@@ -182,12 +202,14 @@ export default function PreventionPage() {
 
       {/* ---------------------------------------------------- recovery */}
       <Section
+        id="recovery"
         kicker="Recovery"
         title="Rehabilitation: relearning after stroke"
         intro="The brain can form new connections — neuroplasticity. Rehabilitation takes advantage of that, starting as early as it is safe and continuing for months or years."
       >
-        <div className="grid-3" style={{ marginTop: 28 }}>
+        <div className="grid-3">
           <div className="card">
+            <StepPhoto photo={{ name: "therapy-physical", alt: "A physical therapist supporting a patient as they take a step" }} />
             <h3>
               <span className="icon-bubble">
                 <IconActivity width={19} height={19} />
@@ -201,6 +223,7 @@ export default function PreventionPage() {
             </p>
           </div>
           <div className="card">
+            <StepPhoto photo={{ name: "therapy-occupational", alt: "A patient practising fastening a button during occupational therapy" }} />
             <h3>
               <span className="icon-bubble teal">
                 <IconHeart width={19} height={19} />
@@ -214,6 +237,7 @@ export default function PreventionPage() {
             </p>
           </div>
           <div className="card">
+            <StepPhoto photo={{ name: "therapy-speech", alt: "A speech therapist listening as a patient practises speaking" }} />
             <h3>
               <span className="icon-bubble amber">
                 <IconDroplet width={19} height={19} />
@@ -263,6 +287,7 @@ export default function PreventionPage() {
             <ul className="timeline">
               <li>
                 <strong>Days 1–7 · Stabilise</strong>
+                <StepPhoto photo={{ name: "care-ward", alt: "A physician speaking with a hospital patient and their family" }} />
                 <p>
                   Medical stabilisation in hospital, early assessment, and — as
                   soon as safe — sitting, standing and gentle movement with the
@@ -271,6 +296,7 @@ export default function PreventionPage() {
               </li>
               <li>
                 <strong>Weeks 1–6 · Intensive practice</strong>
+                <StepPhoto photo={{ name: "care-therapy", alt: "A therapist guiding a seated patient during arm practice" }} />
                 <p>
                   Daily rehabilitation: walking, arm and hand tasks, speech and
                   swallowing exercises. Many visible gains happen here.
@@ -278,6 +304,7 @@ export default function PreventionPage() {
               </li>
               <li>
                 <strong>Months 1–6 · Keep rebuilding</strong>
+                <StepPhoto photo={{ name: "care-home", alt: "Two people practising an everyday task together at home" }} />
                 <p>
                   Ongoing outpatient or home therapy. Most functional recovery
                   occurs in this window — but progress is not finished after it.
@@ -285,6 +312,7 @@ export default function PreventionPage() {
               </li>
               <li>
                 <strong>Beyond 6 months · Long game</strong>
+                <StepPhoto photo={{ name: "care-long-term", alt: "An older adult and family member gardening together at a raised planter" }} />
                 <p>
                   Continued improvement is possible with persistent practice.
                   Set functional goals and celebrate small gains — they add up.
@@ -296,7 +324,7 @@ export default function PreventionPage() {
       </Section>
 
       {/* -------------------------------------------------- warning signs again */}
-      <Section alt kicker="Stay vigilant" title="Prevention never fully ends">
+      <Section id="follow-up" alt kicker="Stay vigilant" title="Prevention never fully ends">
         <div className="grid-2" style={{ marginTop: 26, alignItems: "start" }}>
           <div>
             <p>

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dropzone } from "@/components/Dropzone";
-import { Markdown } from "@/components/Markdown";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import sampleScan from "@/public/sample/ct-sample.png";
 import {
   IconAlert,
   IconChat,
@@ -21,6 +23,10 @@ import type {
   PredictResponse,
 } from "@/lib/types";
 
+const Markdown = dynamic(() => import("@/components/Markdown").then((module) => module.Markdown), {
+  loading: () => <div className="message-skeleton" aria-label="Loading message" />,
+});
+
 interface UIMessage {
   id: number;
   role: "user" | "assistant" | "error";
@@ -31,22 +37,23 @@ const GREETING: UIMessage = {
   id: 0,
   role: "assistant",
   content:
-    "Hello — I'm the StrokeAware assistant. Ask me anything about brain stroke: warning signs, risk factors, prevention, emergency steps, or recovery.\n\nIf you think someone is having a stroke right now, call 999 (Bangladesh’s national emergency number) immediately — don't wait for chat answers.",
+    "Ask me about stroke symptoms, prevention or recovery. If you suspect a stroke now, call emergency services immediately.",
 };
 
 const SUGGESTIONS = [
-  "What are the warning signs of a stroke?",
-  "How can I lower my stroke risk?",
-  "What should I do if I think someone is having a stroke?",
-  "What happens during stroke recovery?",
+  { label: "Warning signs", question: "What are the warning signs of a stroke?" },
+  { label: "Lowering my risk", question: "How can I lower my stroke risk?" },
+  { label: "Emergency steps", question: "What should I do if I think someone is having a stroke?" },
+  { label: "Stroke recovery", question: "What happens during stroke recovery?" },
 ];
 
-const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp";
+const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff";
 
 let nextId = 1;
 
 export function AssistantApp() {
   /* ------------------------------------------------------------ health */
+  const [healthFailed, setHealthFailed] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
 
   useEffect(() => {
@@ -56,7 +63,7 @@ export function AssistantApp() {
         if (!cancelled) setHealth(h);
       })
       .catch(() => {
-        /* non-fatal: panels still render; chat will surface errors */
+        if (!cancelled) setHealthFailed(true);
       });
     return () => {
       cancelled = true;
@@ -73,6 +80,7 @@ export function AssistantApp() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [modality, setModality] = useState<Modality>("CT");
   const [busy, setBusy] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
@@ -80,33 +88,50 @@ export function AssistantApp() {
     "original",
   );
 
-  const clearPreview = useCallback(() => {
-    setPreviewUrl((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return null;
-    });
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const onFile = useCallback((picked: File) => {
+    const extension = picked.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? "";
+    if (!ACCEPT.split(",").includes(extension) || !picked.size) {
+      setAnalysisError("Choose a non-empty PNG, JPEG, WebP, BMP or TIFF image.");
+      return;
+    }
+    setFile(picked);
+    setResult(null);
+    setAnalysisError(null);
+    setImageTab("original");
   }, []);
 
-  const onFile = useCallback(
-    (picked: File) => {
-      clearPreview();
-      setFile(picked);
-      setPreviewUrl(URL.createObjectURL(picked));
-      setResult(null);
-      setAnalysisError(null);
-      setImageTab("original");
-    },
-    [clearPreview],
-  );
-
   const onClear = useCallback(() => {
-    clearPreview();
     setFile(null);
     setResult(null);
     setAnalysisError(null);
-  }, [clearPreview]);
+  }, []);
 
-  useEffect(() => () => clearPreview(), [clearPreview]);
+  async function useSampleScan() {
+    if (busy || sampleLoading) return;
+    setSampleLoading(true);
+    setAnalysisError(null);
+    try {
+      const response = await fetch(sampleScan.src);
+      if (!response.ok) throw new Error("Sample scan unavailable");
+      const blob = await response.blob();
+      onFile(new File([blob], "ct-sample.png", { type: "image/png" }));
+      setModality("CT");
+    } catch {
+      setAnalysisError("Could not load the sample scan. Try again or upload your own image.");
+    } finally {
+      setSampleLoading(false);
+    }
+  }
 
   const runAnalysis = useCallback(async () => {
     if (!file || busy) return;
@@ -139,7 +164,6 @@ export function AssistantApp() {
   const [messages, setMessages] = useState<UIMessage[]>([GREETING]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
-  const [chatError, setChatError] = useState<string | null>(null);
   const [context, setContext] = useState<ChatContext | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -171,7 +195,6 @@ export function AssistantApp() {
       const userMsg: UIMessage = { id: nextId++, role: "user", content: trimmed };
       setMessages((prev) => [...prev, userMsg]);
       setInput("");
-      setChatError(null);
       setPending(true);
       try {
         const res = await sendChat({
@@ -191,7 +214,6 @@ export function AssistantApp() {
           ...prev,
           { id: nextId++, role: "error", content: message },
         ]);
-        setChatError(message);
       } finally {
         setPending(false);
       }
@@ -209,13 +231,12 @@ export function AssistantApp() {
           : "AI-assisted analysis did not indicate stroke-related changes (experimental, not a diagnosis)",
       confidence: result.confidence,
     });
-    setChatError(null);
+    document.getElementById("stroke-chat")?.scrollIntoView({ block: "nearest" });
     inputRef.current?.focus();
-    inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [result]);
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       ask(input);
     }
@@ -228,8 +249,145 @@ export function AssistantApp() {
   return (
     <>
       <div className="container assistant-grid">
+        {/* =============================================== chat assistant */}
+        <section className="panel chat-panel" id="stroke-chat" tabIndex={-1} aria-label="AI assistant chat">
+          <div className="panel-head">
+            <h2>
+              <span className="head-icon teal" aria-hidden>
+                <IconChat width={18} height={18} />
+              </span>
+              Stroke assistant
+            </h2>
+            <span className={`status-pill ${health?.chat_enabled ? "" : "off"}`}>
+              <span className="status-dot" aria-hidden />
+              {health ? (chatEnabled ? "Online" : "Not configured") : healthFailed ? "Connection unavailable" : "Connecting…"}
+            </span>
+          </div>
+
+          {!chatEnabled && (
+            <div
+              className="alert alert-info"
+              style={{ margin: "14px 16px 0" }}
+              role="status"
+            >
+              <IconInfo width={17} height={17} />
+              <span>
+                The chat assistant is currently unavailable. You can still browse the stroke guides.
+              </span>
+            </div>
+          )}
+
+          {context && (
+            <div
+              style={{
+                padding: "12px 16px 0",
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <span className="chat-context">
+                <IconImage width={14} height={14} />
+                Context: image analysis attached
+                <button
+                  type="button"
+                  aria-label="Remove image context"
+                  onClick={() => setContext(null)}
+                >
+                  <IconX width={13} height={13} />
+                </button>
+              </span>
+            </div>
+          )}
+
+          <div
+            className={`chat-scroll${messages.length === 1 && !pending ? " is-empty" : ""}`}
+            ref={scrollRef}
+            role="log"
+            aria-live="polite"
+          >
+            {messages.map((m) =>
+              m.role === "error" ? (
+                <div key={m.id} className="bubble error" role="alert">
+                  {m.content}
+                </div>
+              ) : m.role === "assistant" ? (
+                <div key={m.id} className="bubble assistant">
+                  {m.id === GREETING.id ? m.content : <Markdown>{m.content}</Markdown>}
+                </div>
+              ) : (
+                <div key={m.id} className="bubble user">
+                  {m.content}
+                </div>
+              ),
+            )}
+            {pending && (
+              <div className="typing" role="status" aria-label="Assistant is typing">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
+            {messages.length === 1 && !pending && (
+              <div className="chat-empty">
+                <h3>Suggested questions</h3>
+                <div className="suggestions">
+                  {SUGGESTIONS.map(({ label, question }) => (
+                    <button
+                      key={question}
+                      type="button"
+                      className="suggestion"
+                      onClick={() => ask(question)}
+                      disabled={!chatEnabled}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <form className="chat-input" onSubmit={(event) => {
+            event.preventDefault();
+            void ask(input);
+          }}>
+            <div className="row">
+              <textarea
+                ref={inputRef}
+                value={input}
+                rows={1}
+                placeholder={
+                  chatEnabled
+                    ? "Ask about stroke symptoms, prevention, recovery…"
+                    : "Assistant not configured"
+                }
+                aria-label="Message the stroke assistant"
+                disabled={!chatEnabled || pending}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onInputKeyDown}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary send"
+                aria-label="Send message"
+                disabled={!chatEnabled || pending || !input.trim()}
+              >
+                {pending ? (
+                  <span className="spinner" />
+                ) : (
+                  <IconSend width={18} height={18} />
+                )}
+              </button>
+            </div>
+            <p className="disclaimer">
+              Educational information only — not medical advice, not a
+              diagnosis. In an emergency, call 999 now.
+            </p>
+          </form>
+        </section>
+
         {/* ============================================ image analysis */}
-        <section className="panel" aria-label="Brain image analysis">
+        <section className="panel" id="brain-analysis" tabIndex={-1} aria-label="Brain image analysis">
           <div className="panel-head">
             <h2>
               <span className="head-icon" aria-hidden>
@@ -239,32 +397,43 @@ export function AssistantApp() {
             </h2>
             <span className="pill teal">Experimental</span>
           </div>
-          <div className="panel-body">
-            <p style={{ marginTop: 0, fontSize: "0.93rem", color: "var(--muted)" }}>
-              Upload a CT or MRI brain image for an AI-assisted second opinion.
-              This tool is <strong>not a medical device</strong> and{" "}
-              <strong>never provides a diagnosis</strong> — always rely on
-              qualified healthcare professionals.
+          <div className="panel-body scan-workflow">
+            <p className="scan-description">
+              Upload a CT or MRI for experimental analysis. A qualified clinician must interpret scans.
             </p>
+            <button
+              type="button"
+              className="sample-scan"
+              onClick={useSampleScan}
+              disabled={busy || sampleLoading}
+            >
+              <Image src={sampleScan} alt="" width={52} height={52} />
+              <span>
+                <strong>{sampleLoading ? "Loading sample…" : "Use sample CT"}</strong>
+                <small>Practice with an example image</small>
+              </span>
+              {sampleLoading ? <span className="spinner" aria-hidden="true" /> : <IconImage width={17} height={17} aria-hidden="true" />}
+            </button>
+            <div className="upload-separator"><span>or upload your own</span></div>
 
             <Dropzone
               file={file}
               previewUrl={previewUrl}
-              disabled={busy}
+              disabled={busy || sampleLoading}
               accept={ACCEPT}
               onFile={onFile}
               onClear={onClear}
             />
 
-            <label className="field-label">Image type</label>
-            <div className="segmented" role="radiogroup" aria-label="Image type">
+            <span className="field-label" id="modality-label">Image type</span>
+            <div className="segmented" role="radiogroup" aria-labelledby="modality-label">
               <label className="seg-option">
                 <input
                   type="radio"
                   name="modality"
                   value="CT"
                   checked={modality === "CT"}
-                  disabled={busy}
+                  disabled={busy || sampleLoading}
                   onChange={() => setModality("CT")}
                 />
                 <span>
@@ -278,7 +447,7 @@ export function AssistantApp() {
                   name="modality"
                   value="MRI"
                   checked={modality === "MRI"}
-                  disabled={busy}
+                  disabled={busy || sampleLoading}
                   onChange={() => setModality("MRI")}
                 />
                 <span>
@@ -293,7 +462,7 @@ export function AssistantApp() {
               className="btn btn-primary btn-block"
               style={{ marginTop: 16 }}
               onClick={runAnalysis}
-              disabled={!file || busy}
+              disabled={!file || busy || sampleLoading}
             >
               {busy ? (
                 <>
@@ -307,14 +476,17 @@ export function AssistantApp() {
               )}
             </button>
 
-            {busy && progress !== null && progress >= 1 && (
+            {busy && (
               <div className="progress-wrap">
-                <div className="progress-label">
-                  <span>Image received — analysing</span>
-                  <span>please wait</span>
+                <div className="progress-label" role="status">
+                  <span>{progress !== null && progress < 1 ? "Uploading image" : "Analysing image"}</span>
                 </div>
                 <div className="progress-track">
-                  <div className="progress-fill indeterminate" />
+                  {progress !== null && progress < 1 ? (
+                    <div className="progress-fill" style={{ width: `${progress * 100}%` }} />
+                  ) : (
+                    <div className="progress-fill indeterminate" />
+                  )}
                 </div>
               </div>
             )}
@@ -329,6 +501,7 @@ export function AssistantApp() {
             {showResult && result && (
               <div style={{ marginTop: 18 }}>
                 <div
+                  role="status"
                   className={`result-banner ${result.label === "Stroke" ? "attention" : "positive"}`}
                 >
                   <span className="rb-icon">
@@ -444,149 +617,6 @@ export function AssistantApp() {
           </div>
         </section>
 
-        {/* =============================================== chat assistant */}
-        <section className="panel chat-panel" aria-label="AI assistant chat">
-          <div className="panel-head">
-            <h2>
-              <span className="head-icon teal" aria-hidden>
-                <IconChat width={18} height={18} />
-              </span>
-              Stroke assistant
-            </h2>
-            <span className={`status-pill ${chatEnabled ? "" : "off"}`}>
-              <span className="status-dot" aria-hidden />
-              {chatEnabled ? "Online" : "Not configured"}
-            </span>
-          </div>
-
-          {!chatEnabled && (
-            <div
-              className="alert alert-info"
-              style={{ margin: "14px 16px 0" }}
-              role="status"
-            >
-              <IconInfo width={17} height={17} />
-              <span>
-                The chat assistant is not configured on the server yet. Set the{" "}
-                <code>GROQ_API_KEY</code> in the backend <code>.env</code> and
-                restart it to enable conversations.
-              </span>
-            </div>
-          )}
-
-          {context && (
-            <div
-              style={{
-                padding: "12px 16px 0",
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              <span className="chat-context">
-                <IconImage width={14} height={14} />
-                Context: image analysis attached
-                <button
-                  type="button"
-                  aria-label="Remove image context"
-                  onClick={() => setContext(null)}
-                >
-                  <IconX width={13} height={13} />
-                </button>
-              </span>
-            </div>
-          )}
-
-          <div
-            className="chat-scroll"
-            ref={scrollRef}
-            role="log"
-            aria-live="polite"
-          >
-            {messages.map((m) =>
-              m.role === "error" ? (
-                <div key={m.id} className="bubble error" role="alert">
-                  {m.content}
-                </div>
-              ) : m.role === "assistant" ? (
-                <div key={m.id} className="bubble assistant">
-                  <Markdown>{m.content}</Markdown>
-                </div>
-              ) : (
-                <div key={m.id} className="bubble user">
-                  {m.content}
-                </div>
-              ),
-            )}
-            {pending && (
-              <div className="typing" aria-label="Assistant is typing">
-                <i />
-                <i />
-                <i />
-              </div>
-            )}
-            {messages.length === 1 && !pending && (
-              <div className="chat-empty">
-                <span className="icon">
-                  <IconChat width={26} height={26} />
-                </span>
-                <h3>How can I help?</h3>
-                <p style={{ fontSize: "0.9rem" }}>
-                  Plain-language answers about stroke for patients, families and
-                  clinicians. Educational information only.
-                </p>
-                <div className="suggestions">
-                  {SUGGESTIONS.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      className="suggestion"
-                      onClick={() => ask(s)}
-                      disabled={!chatEnabled}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="chat-input">
-            <div className="row">
-              <textarea
-                ref={inputRef}
-                value={input}
-                rows={1}
-                placeholder={
-                  chatEnabled
-                    ? "Ask about stroke symptoms, prevention, recovery…"
-                    : "Assistant not configured"
-                }
-                aria-label="Message the stroke assistant"
-                disabled={!chatEnabled || pending}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onInputKeyDown}
-              />
-              <button
-                type="button"
-                className="btn btn-primary send"
-                aria-label="Send message"
-                disabled={!chatEnabled || pending || !input.trim()}
-                onClick={() => ask(input)}
-              >
-                {pending ? (
-                  <span className="spinner" />
-                ) : (
-                  <IconSend width={18} height={18} />
-                )}
-              </button>
-            </div>
-            <p className="disclaimer">
-              Educational information only — not medical advice, not a
-              diagnosis. In an emergency, call 999 now.
-            </p>
-          </div>
-        </section>
       </div>
 
       <div className="container" style={{ paddingBottom: 8 }}>

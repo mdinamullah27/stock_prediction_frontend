@@ -1,3 +1,4 @@
+import { fastPhotos, StepPhoto } from "@/components/StepPhoto";
 import Link from "next/link";
 import {
   IconActivity,
@@ -5,7 +6,6 @@ import {
   IconArrow,
   IconBook,
   IconChat,
-  IconCheck,
   IconClock,
   IconHeart,
   IconImage,
@@ -13,150 +13,44 @@ import {
   IconStethoscope,
 } from "@/components/Icons";
 import { EmergencyBanner, Section } from "@/components/Ui";
-import { HeroArt } from "@/components/HeroArt";
+import { EditorialImage } from "@/components/EditorialImage";
+import awareness from "@/public/editorial/stroke-awareness.webp";
 
 export default function HomePage() {
   return (
     <>
-      {/* ------------------------------------------------------------ hero */}
       <section className="hero">
         <div className="container inner">
-          <div>
-            <span className="eyebrow">
-              <span className="pulse" aria-hidden />
-              Every minute matters
-            </span>
-            <h1>
-              Know the signs of a stroke.{" "}
-              <span className="accent">Save a life</span> — including your own.
-            </h1>
+          <div className="hero-copy">
+            <span className="eyebrow"><IconActivity width={16} height={16} /> Stroke awareness</span>
+            <h1>Know the signs.<br /> <span className="accent">Save a life.</span></h1>
             <p className="lead">
-              A brain stroke happens when blood flow to part of the brain is
-              blocked or a blood vessel bursts. It can strike anyone, at any
-              age. Learning the warning signs, preventing the risk factors, and
-              acting fast in an emergency can make the difference between
-              recovery and lasting disability.
+              Recognise a stroke, know what to do in an emergency, and learn how to
+              lower your risk. Every minute matters.
             </p>
             <div className="cta-row">
-              <Link href="/information" className="btn btn-primary btn-lg">
-                Learn the warning signs (FAST)
-                <IconArrow width={17} height={17} />
+              <Link href="#fast" className="btn btn-primary btn-lg">
+                Learn the FAST signs <IconArrow width={18} height={18} />
               </Link>
               <Link href="/assistant" className="btn btn-outline btn-lg">
-                <IconChat width={17} height={17} />
-                Ask the AI assistant
+                <IconChat width={18} height={18} /> Ask the AI assistant
               </Link>
             </div>
-            <div className="trust-row">
-              <span>
-                <IconCheck width={15} height={15} />
-                Emergency-first guidance
-              </span>
-              <span>
-                <IconCheck width={15} height={15} />
-                Plain language for everyone
-              </span>
-              <span>
-                <IconCheck width={15} height={15} />
-                Never a diagnosis — ever
-              </span>
-            </div>
           </div>
-
-          <div className="hero-visual">
-            <div className="hero-glow" aria-hidden />
-            <div className="hero-card">
-              <HeroArt />
-            </div>
-            <div className="float-chip chip-a" aria-hidden>
-              <span className="mini red">T</span>
-              <span>
-                Time = brain
-                <small>Act within minutes</small>
-              </span>
-            </div>
-            <div className="float-chip chip-b" aria-hidden>
-              <span className="mini">F</span>
-              <span>
-                FAST check
-                <small>Face · Arms · Speech · Time</small>
-              </span>
-            </div>
-          </div>
+          <EditorialImage image={awareness} alt="An older woman talking with her adult daughter at home" />
         </div>
       </section>
 
-      {/* ------------------------------------------------------ emergency */}
-      <div className="container" style={{ paddingTop: 32 }}>
-        <EmergencyBanner />
-      </div>
-
-      {/* --------------------------------------------------- what is it */}
-      <Section
-        alt
-        kicker="Basics"
-        title="What is a brain stroke?"
-        intro="A stroke is a medical emergency in which the brain is deprived of oxygen, or bleeds into itself. Brain cells begin to die within minutes — but prompt treatment can limit the damage."
-      >
-        <div className="grid-2" style={{ marginTop: 28, alignItems: "start" }}>
-          <div>
-            <p>
-              Every second, your brain needs a steady supply of blood carrying
-              oxygen and nutrients. When that supply is interrupted,{" "}
-              <strong>ischaemic stroke</strong> (a blocked vessel, about 8 in 10
-              strokes) — or when a weakened vessel bursts,{" "}
-              <strong>haemorrhagic stroke</strong> (a bleed, about 2 in 10) —
-              the affected brain area stops working.
-            </p>
-            <p>
-              Symptoms appear suddenly: a drooping face, a weak arm, trouble
-              speaking, sudden vision loss, or a severe headache. The part of
-              the body controlled by the damaged area is affected — which is why
-              stroke symptoms vary from person to person.
-            </p>
-            <p style={{ marginBottom: 0 }}>
-              A brief episode with full recovery, called a{" "}
-              <strong>transient ischaemic attack (TIA)</strong> or
-              &ldquo;mini-stroke&rdquo;, is a serious warning: without
-              investigation, the risk of a full stroke in the following days and
-              weeks is high. Seek urgent medical evaluation.
-            </p>
-          </div>
-          <div className="grid-2" style={{ gap: 14 }}>
-            <div className="stat-card">
-              <div className="num">2nd</div>
-              <div className="lbl">
-                leading cause of death worldwide (WHO)
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="num">1 in 4</div>
-              <div className="lbl">
-                adults over 25 will have a stroke in their lifetime (WHO)
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="num">15M+</div>
-              <div className="lbl">strokes occur worldwide each year</div>
-            </div>
-            <div className="stat-card">
-              <div className="num">80%</div>
-              <div className="lbl">
-                of premature strokes may be preventable by managing risk factors
-              </div>
-            </div>
-          </div>
-        </div>
-      </Section>
-
       {/* ---------------------------------------------------------- FAST */}
       <Section
-        kicker="Warning signs"
-        title="Remember FAST — the warning signs of a stroke"
+        id="fast"
+        kicker="Recognise a stroke"
+        title="Think FAST. Act immediately."
         intro="Stroke symptoms start suddenly. Even if they seem mild or they go away, treat it as an emergency. F.A.S.T. is the simplest way to recognise one:"
       >
-        <div className="fast-grid" style={{ marginTop: 28 }}>
+        <div className="fast-grid">
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.face} />
             <div className="letter">F</div>
             <h3>Face</h3>
             <p>
@@ -165,6 +59,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.arms} />
             <div className="letter">A</div>
             <h3>Arms</h3>
             <p>
@@ -173,6 +68,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.speech} />
             <div className="letter">S</div>
             <h3>Speech</h3>
             <p>
@@ -181,6 +77,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="fast-card hot">
+            <StepPhoto photo={fastPhotos.time} />
             <div className="letter">T</div>
             <h3>Time</h3>
             <p>
@@ -235,10 +132,68 @@ export default function HomePage() {
         </div>
       </Section>
 
+      {/* --------------------------------------------------- what is it */}
+      <Section
+        alt
+        kicker="Basics"
+        title="What is a brain stroke?"
+        intro="A stroke is a medical emergency in which the brain is deprived of oxygen, or bleeds into itself. Brain cells begin to die within minutes — but prompt treatment can limit the damage."
+      >
+        <div className="grid-2" style={{ alignItems: "start" }}>
+          <div>
+            <p>
+              Every second, your brain needs a steady supply of blood carrying
+              oxygen and nutrients. When that supply is interrupted,{" "}
+              <strong>ischaemic stroke</strong> (a blocked vessel, about 8 in 10
+              strokes) — or when a weakened vessel bursts,{" "}
+              <strong>haemorrhagic stroke</strong> (a bleed, about 2 in 10) —
+              the affected brain area stops working.
+            </p>
+            <p>
+              Symptoms appear suddenly: a drooping face, a weak arm, trouble
+              speaking, sudden vision loss, or a severe headache. The part of
+              the body controlled by the damaged area is affected — which is why
+              stroke symptoms vary from person to person.
+            </p>
+            <p style={{ marginBottom: 0 }}>
+              A brief episode with full recovery, called a{" "}
+              <strong>transient ischaemic attack (TIA)</strong> or
+              &ldquo;mini-stroke&rdquo;, is a serious warning: without
+              investigation, the risk of a full stroke in the following days and
+              weeks is high. Seek urgent medical evaluation.
+            </p>
+          </div>
+          <div className="grid-2" style={{ gap: 14 }}>
+            <div className="stat-card">
+              <div className="num">2nd</div>
+              <div className="lbl">
+                leading cause of death worldwide (WHO)
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="num">1 in 4</div>
+              <div className="lbl">
+                adults over 25 will have a stroke in their lifetime (WHO)
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="num">15M+</div>
+              <div className="lbl">strokes occur worldwide each year</div>
+            </div>
+            <div className="stat-card">
+              <div className="num">80%</div>
+              <div className="lbl">
+                of premature strokes may be preventable by managing risk factors
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       {/* -------------------------------------------------- emergency box */}
       <Section alt kicker="Emergency" title="If you suspect a stroke, do this now">
-        <div style={{ marginTop: 10 }}>
-          <EmergencyBanner compact />
+        <div>
+          <EmergencyBanner />
         </div>
         <div className="note danger" style={{ marginTop: 18 }}>
           <strong>Do not wait.</strong> Do not wait for symptoms to pass, do not
@@ -251,7 +206,7 @@ export default function HomePage() {
 
       {/* ------------------------------------------------------ nav cards */}
       <Section kicker="Explore" title="Where would you like to go?">
-        <div className="nav-cards" style={{ marginTop: 24 }}>
+        <div className="nav-cards">
           <Link href="/information" className="nav-card">
             <h3>
               Stroke Information
@@ -298,7 +253,7 @@ export default function HomePage() {
 
       {/* --------------------------------------------------- bottom strip */}
       <Section alt kicker="Why it matters" title="Prevention, recovery, action">
-        <div className="grid-3" style={{ marginTop: 24 }}>
+        <div className="grid-3">
           <div className="card" style={{ textAlign: "center" }}>
             <span className="icon-bubble" style={{ margin: "0 auto 12px" }}>
               <IconHeart width={19} height={19} />

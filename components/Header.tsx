@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { IconBrain, IconClose, IconMenu } from "./Icons";
+import { useEffect, useRef, useState } from "react";
+import { IconArrow, IconBrain, IconClose, IconMenu } from "./Icons";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -14,6 +14,7 @@ const LINKS = [
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -22,7 +23,10 @@ export function Header() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -35,13 +39,12 @@ export function Header() {
           <span className="brand-mark" aria-hidden>
             <IconBrain width={22} height={22} />
           </span>
-          <span className="brand-text">
-            <span className="brand-name">StrokeAware</span>
-            <span className="tag">Brain Stroke Awareness &amp; AI Assistant</span>
-          </span>
+          <span className="brand-name">StrokeAware</span>
         </Link>
 
         <button
+          ref={menuButton}
+          type="button"
           className="menu-btn"
           aria-expanded={open}
           aria-controls="main-nav"
@@ -60,16 +63,19 @@ export function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className={pathname === l.href ? "active" : undefined}
+              aria-current={pathname === l.href ? "page" : undefined}
+              onClick={() => setOpen(false)}
             >
               {l.label}
             </Link>
           ))}
           <Link
             href="/assistant"
-            className={`nav-cta ${pathname === "/assistant" ? "active" : ""}`}
+            className="nav-cta"
+            aria-current={pathname === "/assistant" ? "page" : undefined}
+            onClick={() => setOpen(false)}
           >
-            AI Assistant
+            AI Assistant <IconArrow width={15} height={15} />
           </Link>
         </nav>
       </div>

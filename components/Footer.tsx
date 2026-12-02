@@ -7,84 +7,30 @@ export function Footer() {
       <div className="container">
         <div className="cols">
           <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                marginBottom: 12,
-              }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  background: "linear-gradient(135deg, #2f74ea, #0d9488)",
-                  color: "#fff",
-                  display: "grid",
-                  placeItems: "center",
-                  boxShadow: "0 6px 14px -8px rgba(37,99,235,.7)",
-                }}
-              >
-                <IconBrain width={19} height={19} />
-              </span>
-              <strong style={{ color: "var(--ink)", fontSize: "1.02rem", letterSpacing: "-0.02em" }}>
-                StrokeAware
-              </strong>
-            </div>
-            <p style={{ maxWidth: "38ch" }}>
-              A plain-language brain stroke awareness platform for the general
-              public and healthcare professionals: warning signs, prevention,
-              emergency guidance, recovery — plus an experimental AI assistant
-              and brain image analysis tool.
-            </p>
-            <p style={{ fontSize: "0.8rem", margin: 0 }}>
-              Educational information only. Not a medical device. Not a
-              substitute for professional medical advice.
-            </p>
+            <Link href="/" className="brand" aria-label="StrokeAware home">
+              <span className="brand-mark" aria-hidden="true"><IconBrain width={21} height={21} /></span>
+              <strong className="brand-name">StrokeAware</strong>
+            </Link>
+            <p>Plain-language stroke education for patients, families and healthcare professionals.</p>
           </div>
-          <div>
-            <h4>Explore</h4>
+          <nav aria-label="Footer navigation">
+            <h2>Explore</h2>
             <ul>
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/information">Stroke Information</Link>
-              </li>
-              <li>
-                <Link href="/prevention">Prevention &amp; Recovery</Link>
-              </li>
-              <li>
-                <Link href="/assistant">AI Assistant &amp; Image Analysis</Link>
-              </li>
+              <li><Link href="/">Home</Link></li>
+              <li><Link href="/information">Stroke Information</Link></li>
+              <li><Link href="/prevention">Prevention &amp; Recovery</Link></li>
+              <li><Link href="/assistant">AI Assistant &amp; Image Analysis</Link></li>
             </ul>
-          </div>
-          <div>
-            <h4>Emergency</h4>
-            <p style={{ display: "flex", gap: 9, alignItems: "flex-start", margin: 0 }}>
-              <span style={{ color: "var(--red)", flex: "none", marginTop: 3 }}>
-                <IconPhone width={17} height={17} />
-              </span>
-              <span>
-                Suspected stroke?{" "}
-                <strong style={{ color: "var(--red-dark)" }}>
-                  Call emergency services now
-                </strong>{" "}
-                — call <strong>999</strong> anywhere in Bangladesh (199 for
-                ambulance & fire). Do not wait for chatbot answers or image
-                analysis.
-              </span>
-            </p>
+          </nav>
+          <div className="footer-call">
+            <h2>Emergency help</h2>
+            <p>Suspected stroke? Call emergency services immediately.</p>
+            <a href="tel:999" className="btn btn-danger btn-sm"><IconPhone width={16} height={16} /> Call 999 in Bangladesh</a>
           </div>
         </div>
         <div className="legal">
-          © {new Date().getFullYear()} StrokeAware · Educational information
-          about stroke. The AI assistant and image analysis are experimental and
-          never provide a diagnosis. Always consult a qualified healthcare
-          professional.
+          <span>© {new Date().getFullYear()} StrokeAware</span>
+          <span>Educational information only. The AI tools are experimental and never provide a diagnosis.</span>
         </div>
       </div>
     </footer>

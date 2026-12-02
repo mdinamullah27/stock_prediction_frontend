@@ -22,6 +22,7 @@ export function Dropzone({
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [failedPreview, setFailedPreview] = useState<string | null>(null);
 
   const handleDrop = useCallback(
     (event: React.DragEvent) => {
@@ -36,18 +37,12 @@ export function Dropzone({
 
   return (
     <>
-      <div
+      <button
+        type="button"
         className={`dropzone ${dragging ? "dragging" : ""} ${file && previewUrl ? "has-image" : ""}`}
-        role="button"
-        tabIndex={0}
-        aria-label="Upload a CT or MRI image"
-        onClick={() => !disabled && inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && !disabled) {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
+        disabled={disabled}
+        aria-label={file ? "Replace the selected image" : "Browse for a CT or MRI image"}
+        onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
           if (!disabled) setDragging(true);
@@ -55,22 +50,22 @@ export function Dropzone({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        {file && previewUrl ? (
+        {file && previewUrl && failedPreview !== previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={previewUrl} alt={`Preview of ${file.name}`} />
+          <img src={previewUrl} alt={`Preview of ${file.name}`} onError={() => setFailedPreview(previewUrl)} />
         ) : (
-          <div className="placeholder">
+          <span className="placeholder">
             <span className="icon">
               <IconUpload width={30} height={30} />
             </span>
-            <strong>Drag &amp; drop an image here</strong>
-            or click to browse
-            <div style={{ fontSize: 12, marginTop: 8 }}>
-              {accept.replaceAll(".", "").toUpperCase()} · max 20 MB
-            </div>
-          </div>
+            <strong>{file ? "Image selected" : "Drag & drop an image here"}</strong>
+            <span>{file ? "Browse to replace it" : "or browse files"}</span>
+            <span className="upload-formats">
+              PNG, JPEG, WebP, BMP or TIFF
+            </span>
+          </span>
         )}
-      </div>
+      </button>
 
       <input
         ref={inputRef}

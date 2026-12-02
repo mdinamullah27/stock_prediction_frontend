@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 export function PageShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <main id="main" key={pathname} className="page-shell">
+    <main id="main" tabIndex={-1} key={pathname} className="page-shell">
       {children}
     </main>
   );

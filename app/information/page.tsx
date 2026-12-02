@@ -1,5 +1,8 @@
+import { fastPhotos, StepPhoto } from "@/components/StepPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialImage } from "@/components/EditorialImage";
+import consultation from "@/public/editorial/stroke-consultation.webp";
 import {
   IconAlert,
   IconArrow,
@@ -10,7 +13,16 @@ import {
   IconShield,
   IconX,
 } from "@/components/Icons";
-import { EmergencyBanner, PageHead, SafetyNote, Section } from "@/components/Ui";
+import { EmergencyBanner, EmergencySteps, PageHead, SafetyNote, Section } from "@/components/Ui";
+
+const TOPICS = [
+  { id: "basics", label: "The basics" },
+  { id: "types", label: "Types" },
+  { id: "warning-signs", label: "Warning signs" },
+  { id: "risk", label: "Risk factors" },
+  { id: "what-to-do", label: "Emergency steps" },
+  { id: "hospital", label: "Hospital care" },
+];
 
 export const metadata: Metadata = {
   title: "Stroke Information",
@@ -23,7 +35,9 @@ export default function InformationPage() {
     <>
       <PageHead
         kicker="Stroke Information"
-        title="Understanding brain stroke, from first signs to emergency action"
+        title="Understanding stroke"
+        topics={TOPICS}
+        media={<EditorialImage image={consultation} alt="A physician talking with an older adult during a consultation" />}
       >
         Stroke is one of the leading causes of death and disability worldwide,
         yet many people cannot name a single warning sign. This guide covers
@@ -37,11 +51,12 @@ export default function InformationPage() {
 
       {/* ------------------------------------------------------ what is it */}
       <Section
+        id="basics"
         alt
         kicker="The basics"
         title="What happens in the brain during a stroke?"
       >
-        <div className="grid-2" style={{ marginTop: 26, alignItems: "start" }}>
+        <div className="grid-2" style={{ alignItems: "start" }}>
           <div>
             <p>
               Your brain is fed by a network of blood vessels. Every second it
@@ -90,11 +105,12 @@ export default function InformationPage() {
 
       {/* ---------------------------------------------------------- types */}
       <Section
+        id="types"
         kicker="Types"
         title="The two main types of stroke"
         intro="The type determines the treatment. Doctors usually confirm the type with brain imaging (CT or MRI) — which is why emergency transport to a hospital matters."
       >
-        <div className="grid-2" style={{ marginTop: 26 }}>
+        <div className="grid-2">
           <div className="card">
             <h3>
               <span className="icon-bubble">
@@ -153,38 +169,38 @@ export default function InformationPage() {
               Swipe horizontally on small screens
             </span>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison of stroke types">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th scope="col">&nbsp;</th>
+                  <th scope="col">Feature</th>
                   <th scope="col">Ischaemic</th>
                   <th scope="col">Haemorrhagic</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Share of strokes</td>
+                  <th scope="row">Share of strokes</th>
                   <td>About 8 in 10</td>
                   <td>About 2 in 10</td>
                 </tr>
                 <tr>
-                  <td>What happens</td>
+                  <th scope="row">What happens</th>
                   <td>A clot blocks blood flow to part of the brain</td>
                   <td>A weakened vessel bursts and bleeds into the brain</td>
                 </tr>
                 <tr>
-                  <td>Typical cause</td>
+                  <th scope="row">Typical cause</th>
                   <td>Plaque, or a clot travelling from the heart (e.g. atrial fibrillation)</td>
                   <td>Long-term high blood pressure, weakened vessel walls</td>
                 </tr>
                 <tr>
-                  <td>Emergency treatment</td>
+                  <th scope="row">Emergency treatment</th>
                   <td>Clot-busting medicine and/or mechanical clot removal (time-critical)</td>
                   <td>Blood-pressure control, stopping the bleed, sometimes surgery</td>
                 </tr>
                 <tr>
-                  <td>Key prevention</td>
+                  <th scope="row">Key prevention</th>
                   <td>Blood pressure, cholesterol, diabetes, smoking, atrial fibrillation</td>
                   <td>Keeping blood pressure consistently controlled</td>
                 </tr>
@@ -211,13 +227,15 @@ export default function InformationPage() {
 
       {/* ------------------------------------------------------ symptoms */}
       <Section
+        id="warning-signs"
         alt
         kicker="Recognition"
         title="Warning signs and symptoms"
         intro="Symptoms start suddenly and without warning. They depend on which part of the brain is affected, so they vary — but these are the most common:"
       >
-        <div className="fast-grid" style={{ marginTop: 28 }}>
+        <div className="fast-grid">
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.face} />
             <div className="letter">F</div>
             <h3>Face drooping</h3>
             <p>
@@ -226,6 +244,7 @@ export default function InformationPage() {
             </p>
           </div>
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.arms} />
             <div className="letter">A</div>
             <h3>Arm weakness</h3>
             <p>
@@ -234,6 +253,7 @@ export default function InformationPage() {
             </p>
           </div>
           <div className="fast-card">
+            <StepPhoto photo={fastPhotos.speech} />
             <div className="letter">S</div>
             <h3>Speech difficulty</h3>
             <p>
@@ -242,6 +262,7 @@ export default function InformationPage() {
             </p>
           </div>
           <div className="fast-card hot">
+            <StepPhoto photo={fastPhotos.time} />
             <div className="letter">T</div>
             <h3>Time to act</h3>
             <p>
@@ -296,11 +317,12 @@ export default function InformationPage() {
 
       {/* ---------------------------------------------------- risk factors */}
       <Section
+        id="risk"
         kicker="Risk factors"
         title="Who is at risk?"
         intro="Some risks you cannot change — but many you can. Knowing both helps you and your doctor act early."
       >
-        <div className="grid-2" style={{ marginTop: 26, alignItems: "start" }}>
+        <div className="grid-2" style={{ alignItems: "start" }}>
           <div className="card">
             <h3 style={{ marginTop: 0 }}>
               Cannot change:{" "}
@@ -350,7 +372,11 @@ export default function InformationPage() {
         kicker="Emergency"
         title="What to do — and what not to do"
       >
-        <div className="do-dont" style={{ marginTop: 26 }}>
+        <a href="tel:999" className="btn btn-danger">
+          <IconPhone width={17} height={17} /> Call 999 in Bangladesh
+        </a>
+        <EmergencySteps />
+        <div className="do-dont illustrated-followup">
           <div className="panel do">
             <h3>
               <span
@@ -429,7 +455,7 @@ export default function InformationPage() {
           </div>
         </div>
 
-        <div className="emergency" style={{ marginTop: 24 }} role="alert">
+        <div className="emergency" style={{ marginTop: 24 }}>
           <h2 style={{ fontSize: "clamp(1.1rem, 2vw, 1.3rem)" }}>
             <IconPhone width={20} height={20} />
             When in doubt, call. It is always better to be safe.
@@ -443,12 +469,14 @@ export default function InformationPage() {
 
       {/* ----------------------------------------------------- after stroke */}
       <Section
+        id="hospital"
         kicker="After the emergency"
         title="What happens in the hospital"
         intro="Knowing what to expect can reduce fear for patients and families."
       >
-        <div className="grid-3" style={{ marginTop: 26 }}>
+        <div className="grid-3">
           <div className="card">
+            <StepPhoto photo={{ name: "care-imaging", alt: "A radiology team with a patient in a CT scanner room" }} />
             <h3>
               <span className="icon-bubble">
                 <IconArrow width={19} height={19} />
@@ -462,6 +490,7 @@ export default function InformationPage() {
             </p>
           </div>
           <div className="card">
+            <StepPhoto photo={{ name: "care-ward", alt: "A physician speaking with a patient and family in a hospital ward" }} />
             <h3>
               <span className="icon-bubble teal">
                 <IconShield width={19} height={19} />
@@ -476,6 +505,7 @@ export default function InformationPage() {
             </p>
           </div>
           <div className="card">
+            <StepPhoto photo={{ name: "care-therapy", alt: "A therapist supporting a seated patient during arm practice" }} />
             <h3>
               <span className="icon-bubble amber">
                 <IconHeart width={19} height={19} />
